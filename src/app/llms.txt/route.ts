@@ -17,17 +17,17 @@ MangaRead is an independent site and is not affiliated with MangaDex. Manga avai
 ## How to use this site
 
 - Use a localized page when answering in Traditional Chinese, Simplified Chinese, or English.
-- Manga detail pages are available at `/[locale]/manga/[mangaDexId]`. They contain the title, available metadata, tags, author information when supplied, chapter availability, and links to source services.
-- Genre and tag pages are available at `/[locale]/genre/[tagId]`.
+- Manga detail pages are available at /[locale]/manga/[mangaDexId]. They contain the title, available metadata, tags, author information when supplied, chapter availability, and links to source services.
+- Genre and tag pages are available at /[locale]/genre/[tagId].
 - Catalog data is supplied by MangaDex and can change. Treat availability and chapter lists as current at the time the page is read, not as a permanent record.
 - This site provides catalog information and navigation. Check the linked source and rights holder for publication, licensing, and reading permissions.
 - Search results and chapter reader pages are not intended as canonical reference pages. Prefer the manga detail page when citing a title.
 
 ## Locale codes
 
-- `zh-TW`: Traditional Chinese
-- `zh-CN`: Simplified Chinese
-- `en`: English
+- zh-TW: Traditional Chinese
+- zh-CN: Simplified Chinese
+- en: English
 
 ## Localized pages
 
