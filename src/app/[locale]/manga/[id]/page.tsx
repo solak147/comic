@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { getMangaById, getMangaByTagId, getMangaChapters, getMangaStatistics, MANGA_CHAPTER_PAGE_SIZE, getCoverUrl, getMangaTitle, getMangaDescription, getMangaTagName, getMangaExternalLinks, getAuthorName, getSafeExternalUrl } from '@/lib/mangadex'
+import { getMangaById, getMangaByTagId, getMangaByAuthor, getMangaRecommendations, getMangaAggregate, getMangaChapters, getMangaStatistics, MANGA_CHAPTER_PAGE_SIZE, getCoverUrl, getMangaTitle, getMangaDescription, getMangaTagName, getMangaExternalLinks, getAuthorName, getSafeExternalUrl } from '@/lib/mangadex'
 import { formatChapterTitle, formatRelativeTime, getPageNumber, getStatusLabel, getStatusColor } from '@/lib/utils'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -50,17 +50,22 @@ export default async function MangaPage({ params, searchParams }: Props) {
   let manga
   try { manga = await getMangaById(id) } catch { notFound() }
   const relatedTag = manga.attributes.tags.find((tag) => tag.attributes.group === 'genre')
-  const [chaptersData, relatedData, statistics] = await Promise.all([
+  const authorId = manga.relationships.find((relationship) => relationship.type === 'author')?.id
+  const [chaptersData, relatedData, recommendationsData, authorWorksData, aggregateData, statistics] = await Promise.all([
     getMangaChapters(id, (chapterPage - 1) * MANGA_CHAPTER_PAGE_SIZE, locale, languageMode),
     relatedTag ? getMangaByTagId(relatedTag.id, 8, 0, locale) : Promise.resolve(null),
+    getMangaRecommendations(id).catch(() => []),
+    authorId ? getMangaByAuthor(authorId, id, locale).catch(() => []) : Promise.resolve([]),
+    getMangaAggregate(id, locale).catch(() => null),
     getMangaStatistics(id),
   ])
-  const relatedManga = relatedData?.data.filter((item) => item.id !== manga.id).slice(0, 6) ?? []
+  const relatedManga = (recommendationsData.length > 0 ? recommendationsData : relatedData?.data.filter((item) => item.id !== manga.id).slice(0, 6)) ?? []
   const title = getMangaTitle(manga, locale)
   const description = getMangaDescription(manga, locale)
   const externalLinks = getMangaExternalLinks(manga, locale)
   const coverUrl = getCoverUrl(manga, '512')
   const author = getAuthorName(manga)
+  const comments = statistics?.comments
   const chapters = chaptersData.data
 
   const jsonLd = {
@@ -145,6 +150,21 @@ export default async function MangaPage({ params, searchParams }: Props) {
               <p className="text-sm text-gray-400 mb-2">
                 {messages.mangaAuthor}: <span className="text-gray-300">{author}</span>
               </p>
+              {authorId && (
+                <a href={`https://mangadex.org/author/${authorId}`} target="_blank" rel="noopener noreferrer" className="text-xs text-orange-300 hover:text-orange-200">
+                  {locale === 'en' ? 'MangaDex author profile' : locale === 'zh-CN' ? 'MangaDex 作者頁面' : 'MangaDex 作者頁面'} ↗
+                </a>
+              )}
+              {(aggregateData || manga.attributes.lastVolume || manga.attributes.lastChapter) && (
+                <p className="mt-2 text-xs text-gray-500">
+                  {locale === 'en' ? 'Volumes / chapters' : locale === 'zh-CN' ? '卷數 / 話數' : '卷數 / 話數'}: {aggregateData ? `${aggregateData.volumeCount} / ${aggregateData.chapterCount}` : `${manga.attributes.lastVolume ?? '—'} / ${manga.attributes.lastChapter ?? '—'}`}
+                </p>
+              )}
+              {comments && (
+                <a href={`https://forums.mangadex.org/threads/${comments.threadId}`} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex text-xs text-orange-300 hover:text-orange-200">
+                  {locale === 'en' ? `Comments (${comments.repliesCount}) on MangaDex` : locale === 'zh-CN' ? `在 MangaDex 查看評論（${comments.repliesCount}）` : `在 MangaDex 查看評論（${comments.repliesCount}）`} ↗
+                </a>
+              )}
               <div className="flex flex-wrap gap-1 mb-2">
                 {manga.attributes.tags.slice(0, 8).map((tag) => (
                   <span
@@ -257,6 +277,20 @@ export default async function MangaPage({ params, searchParams }: Props) {
           </aside>
         )}
       </div>
+      {authorWorksData.length > 0 && (
+        <section className="mt-8">
+          <h2 className="mb-4 text-lg font-bold text-white">{locale === 'en' ? `More by ${author}` : locale === 'zh-CN' ? `作者其他作品：${author}` : `作者其他作品：${author}`}</h2>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            {authorWorksData.map((item) => {
+              const itemTitle = getMangaTitle(item, locale)
+              return <Link key={item.id} href={localePath(locale, `/manga/${item.id}`)} className="group overflow-hidden rounded-lg border border-gray-800 bg-gray-900 hover:border-orange-400">
+                <div className="relative aspect-[2/3] bg-gray-800"><Image src={getCoverUrl(item, '256')} alt={itemTitle} fill sizes="(max-width: 640px) 50vw, 16vw" className="object-cover" unoptimized /></div>
+                <p className="line-clamp-2 p-2 text-sm text-gray-200 group-hover:text-orange-400">{itemTitle}</p>
+              </Link>
+            })}
+          </div>
+        </section>
+      )}
     </>
   )
 }

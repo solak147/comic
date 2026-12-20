@@ -34,20 +34,20 @@ export default function Pagination({
   }
 
   return (
-    <nav aria-label={messages.paginationLabel} className="flex justify-center gap-2 mt-8">
+    <nav aria-label={messages.paginationLabel} className="my-6 flex flex-wrap items-center justify-center gap-2">
       {page > 1 && (
-        <Link href={pageHref(page - 1)} className="px-4 py-2 rounded bg-gray-800 hover:bg-gray-700 text-gray-300 transition-colors">
+        <Link href={pageHref(page - 1)} className="inline-flex min-h-10 items-center justify-center whitespace-nowrap rounded bg-gray-800 px-3 py-2 text-sm text-gray-300 transition-colors hover:bg-gray-700 sm:px-4">
           {messages.previousPage}
         </Link>
       )}
-      <span className="px-4 py-2 text-gray-400 text-sm">{translate(locale, 'page', { page })}</span>
+      <span className="px-2 py-2 text-center text-sm text-gray-400">{translate(locale, 'page', { page })}</span>
       {page * limit < total && (
-        <Link href={pageHref(page + 1)} className="px-4 py-2 rounded bg-gray-800 hover:bg-gray-700 text-gray-300 transition-colors">
+        <Link href={pageHref(page + 1)} className="inline-flex min-h-10 items-center justify-center whitespace-nowrap rounded bg-gray-800 px-3 py-2 text-sm text-gray-300 transition-colors hover:bg-gray-700 sm:px-4">
           {messages.nextPage}
         </Link>
       )}
       {showLastPage && page < pageCount && (
-        <Link href={pageHref(pageCount)} className="px-4 py-2 rounded bg-gray-800 hover:bg-gray-700 text-gray-300 transition-colors">
+        <Link href={pageHref(pageCount)} className="inline-flex min-h-10 items-center justify-center whitespace-nowrap rounded bg-gray-800 px-3 py-2 text-sm text-gray-300 transition-colors hover:bg-gray-700 sm:px-4">
           {messages.oldestChapters}
         </Link>
       )}

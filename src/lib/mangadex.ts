@@ -64,6 +64,7 @@ export interface MangaDexResponse<T> {
 
 export interface MangaStatistics {
   follows: number
+  comments?: { threadId: number; repliesCount: number } | null
   rating: {
     average: number | null
     bayesian: number | null
@@ -214,6 +215,43 @@ export async function getMangaById(id: string): Promise<Manga> {
 export async function getMangaStatistics(id: string): Promise<MangaStatistics | null> {
   const data = await apiFetch<{ statistics: Record<string, MangaStatistics> }>(`/statistics/manga/${id}`)
   return data.statistics[id] ?? null
+}
+
+export async function getMangaRecommendations(id: string): Promise<Manga[]> {
+  const data = await apiFetch<MangaDexResponse<Manga[]>>(`/manga/${id}/recommendation`, {
+    limit: 20,
+    'includes[]': ['cover_art', 'author'],
+    'contentRating[]': CONTENT_RATINGS,
+  })
+  return data.data.filter((item) => item.type === 'manga').slice(0, 6)
+}
+
+export async function getMangaByAuthor(authorId: string, currentMangaId: string, locale: Locale): Promise<Manga[]> {
+  const data = await apiFetch<MangaDexResponse<Manga[]>>('/manga', {
+    'authors[]': authorId,
+    limit: 20,
+    'includes[]': ['cover_art', 'author'],
+    'contentRating[]': CONTENT_RATINGS,
+    'availableTranslatedLanguage[]': [getMangaDexLanguage(locale)],
+    'order[followedCount]': 'desc',
+  })
+  return data.data.filter((item) => item.id !== currentMangaId).slice(0, 6)
+}
+
+export interface MangaAggregate {
+  volumeCount: number
+  chapterCount: number
+}
+
+export async function getMangaAggregate(id: string, locale: Locale): Promise<MangaAggregate | null> {
+  const data = await apiFetch<{ volumes: Record<string, { count: number; chapters: Record<string, unknown> }> }>(`/manga/${id}/aggregate`, {
+    'translatedLanguage[]': [getMangaDexLanguage(locale)],
+  })
+  const volumes = Object.values(data.volumes ?? {})
+  return {
+    volumeCount: Object.keys(data.volumes ?? {}).filter((volume) => volume !== 'none').length,
+    chapterCount: volumes.reduce((count, volume) => count + (volume.count ?? Object.keys(volume.chapters ?? {}).length), 0),
+  }
 }
 
 export async function getMangaChapters(
