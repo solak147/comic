@@ -222,7 +222,7 @@ export default async function MangaPage({ params, searchParams }: Props) {
               </div>
             )}
             <Pagination
-              href={localePath(locale, `/manga/${id}`)}
+              href={`/manga/${id}`}
               page={chapterPage}
               limit={MANGA_CHAPTER_PAGE_SIZE}
               total={chaptersData.total ?? 0}
