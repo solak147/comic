@@ -7,10 +7,11 @@ type Props = {
   src: string
   alt: string
   sizes: string
+  preload?: boolean
   className?: string
 }
 
-export default function CoverImage({ src, alt, sizes, className = 'object-cover' }: Props) {
+export default function CoverImage({ src, alt, sizes, preload = false, className = 'object-cover' }: Props) {
   const [imageSrc, setImageSrc] = useState(src)
 
   return (
@@ -19,8 +20,8 @@ export default function CoverImage({ src, alt, sizes, className = 'object-cover'
       alt={alt}
       fill
       sizes={sizes}
+      preload={preload}
       className={className}
-      unoptimized
       referrerPolicy="no-referrer"
       onError={() => setImageSrc('/placeholder-cover.svg')}
     />

@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-function MangaCard({ manga, locale }: { manga: Manga; locale: Locale }) {
+function MangaCard({ manga, locale, preloadCover = false }: { manga: Manga; locale: Locale; preloadCover?: boolean }) {
   const title = getMangaTitle(manga, locale)
   const coverUrl = getCoverUrl(manga, '256')
   const author = getAuthorName(manga)
@@ -32,6 +32,7 @@ function MangaCard({ manga, locale }: { manga: Manga; locale: Locale }) {
           src={coverUrl}
           alt={title}
           sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
+          preload={preloadCover}
           className="object-cover transition-transform duration-300 group-hover:scale-105"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
@@ -92,7 +93,7 @@ export default async function HomePage() {
           <Link href={localePath(locale, '/popular')} className="text-sm text-orange-400 hover:underline">{messages.seeAll}</Link>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
-          {popular.data.map((manga) => <MangaCard key={manga.id} manga={manga} locale={locale} />)}
+          {popular.data.map((manga, index) => <MangaCard key={manga.id} manga={manga} locale={locale} preloadCover={index === 0} />)}
         </div>
       </section>
 
