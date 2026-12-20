@@ -33,14 +33,24 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ['/privacy', 0.3],
   ]
   const localizedStaticPages = staticPaths.flatMap(([path, priority]) => localizedEntries(path, priority))
+  // MangaDex caps each response at 100 entries. Walk several pages so the
+  // sitemap covers a useful slice of the catalog instead of only page one.
+  const collectManga = async (locale: (typeof LOCALES)[number], fetchPage: typeof getPopularManga) => {
+    const first = await fetchPage(100, 0, locale)
+    const pageCount = Math.min(Math.ceil((first.total ?? first.data.length) / 100), 10)
+    const rest = await Promise.all(
+      Array.from({ length: pageCount - 1 }, (_, index) => fetchPage(100, (index + 1) * 100, locale)),
+    )
+    return [first, ...rest]
+  }
   const [mangaResults, tags] = await Promise.all([
     Promise.all(LOCALES.flatMap((locale) => [
-      getPopularManga(100, 0, locale),
-      getLatestManga(100, 0, locale),
+      collectManga(locale, getPopularManga),
+      collectManga(locale, getLatestManga),
     ])),
     getMangaTags(),
   ])
-  const manga = new Map(mangaResults.flatMap((result) => result.data).map((item) => [item.id, item]))
+  const manga = new Map(mangaResults.flat(2).flatMap((result) => result.data).map((item) => [item.id, item]))
   const mangaPages: MetadataRoute.Sitemap = Array.from(manga.values()).flatMap((item) =>
     LOCALES.map((locale) => ({
       url: new URL(localePath(locale, `/manga/${item.id}`), SITE_URL).toString(),

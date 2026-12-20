@@ -17,7 +17,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   return {
     title: q ? `${messages.searchHeading}: ${q}` : messages.searchHeading,
     description: q ? `${messages.searchHeading}: ${q}` : messages.searchPlaceholder,
-    robots: q ? { index: false, follow: true } : { index: true, follow: true },
+    robots: { index: false, follow: true },
     alternates: localizedMetadata(locale, '/search'),
   }
 }

@@ -7,17 +7,20 @@ import { getLocale } from '@/lib/locale'
 import { getMessages } from '@/lib/i18n'
 import { localePath, localizedMetadata } from '@/lib/locale-path'
 
-export async function generateMetadata() {
+type Props = { searchParams: Promise<{ page?: string | string[] }> }
+
+export async function generateMetadata({ searchParams }: Props) {
+  const { page: pageParam } = await searchParams
   const locale = await getLocale()
   const messages = getMessages(locale)
+  const page = getPageNumber(pageParam)
   return {
     title: messages.latestPageTitle,
     description: messages.latestPageDescription,
     alternates: localizedMetadata(locale, '/latest'),
+    ...(page > 1 ? { robots: { index: false, follow: true } } : {}),
   }
 }
-
-type Props = { searchParams: Promise<{ page?: string | string[] }> }
 
 export default async function LatestPage({ searchParams }: Props) {
   const { page: pageParam } = await searchParams

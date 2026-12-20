@@ -11,10 +11,11 @@ import { notFound } from 'next/navigation'
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ page?: string | string[] }> }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { id } = await params
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
+  const [{ id }, { page: pageParam }] = await Promise.all([params, searchParams])
   const locale = await getLocale()
   const messages = getMessages(locale)
+  const page = getPageNumber(pageParam)
   let tagName = messages.genresPageTitle
   try {
     const tags = await getMangaTags()
@@ -28,6 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: translate(locale, 'genreTitle', { name: tagName }),
     description: translate(locale, 'genreDescription', { name: tagName }),
     alternates: localizedMetadata(locale, `/genre/${id}`),
+    ...(page > 1 ? { robots: { index: false, follow: true } } : {}),
   }
 }
 
