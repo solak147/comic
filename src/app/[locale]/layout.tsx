@@ -52,7 +52,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             id="adsense"
             src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`}
             crossOrigin="anonymous"
-            strategy="afterInteractive"
+            strategy="lazyOnload"
           />
         ) : null}
         <Suspense fallback={<div className="h-14 bg-gray-900" />}>
