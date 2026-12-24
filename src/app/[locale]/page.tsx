@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { getPopularManga, getLatestManga, getCoverUrl, getMangaTitle, getAuthorName } from '@/lib/mangadex'
+import { getHomePageManga, getCoverUrl, getMangaTitle, getAuthorName } from '@/lib/mangadex'
 import { getStatusLabel, getStatusColor } from '@/lib/utils'
 import type { Manga } from '@/lib/mangadex'
 import Link from 'next/link'
@@ -52,10 +52,7 @@ function MangaCard({ manga, locale, preloadCover = false }: { manga: Manga; loca
 export default async function HomePage() {
   const locale = await getLocale()
   const messages = getMessages(locale)
-  const [popular, latest] = await Promise.all([
-    getPopularManga(20, 0, locale),
-    getLatestManga(20, 0, locale),
-  ])
+  const [popular, latest] = await getHomePageManga(locale)
 
   const jsonLd = {
     '@context': 'https://schema.org',

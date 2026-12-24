@@ -1,4 +1,5 @@
 import { DEFAULT_LOCALE, getLocalizedTagName, getMangaDexLanguage, getMangaTitleLanguages, getMessages, type Locale } from '@/lib/i18n'
+import { cacheLife } from 'next/cache'
 
 const BASE_URL = 'https://api.mangadex.org'
 const CONTENT_RATINGS = ['safe', 'suggestive', 'erotica', 'pornographic']
@@ -161,7 +162,7 @@ async function apiFetch<T>(path: string, params?: Record<string, string | string
   }
   const res = await fetch(url.toString(), {
     headers: { 'User-Agent': 'MangaReader/1.0 (contact: configure NEXT_PUBLIC_SITE_URL)' },
-    next: { revalidate: 1800 },
+    cache: 'no-store',
     signal: AbortSignal.timeout(10000),
   })
   if (res.status === 404) throw new Error('MangaDex item not found')
@@ -193,6 +194,19 @@ export async function getLatestManga(limit = 20, offset = 0, locale: Locale = DE
     'order[updatedAt]': 'desc',
   })
   return data
+}
+
+export async function getHomePageManga(locale: Locale): Promise<[
+  MangaDexResponse<Manga[]>,
+  MangaDexResponse<Manga[]>,
+]> {
+  'use cache'
+  cacheLife({ stale: 300, revalidate: 1800, expire: 86400 })
+
+  return Promise.all([
+    getPopularManga(20, 0, locale),
+    getLatestManga(20, 0, locale),
+  ])
 }
 
 export async function searchManga(query: string, limit = 20, offset = 0, locale: Locale = DEFAULT_LOCALE): Promise<MangaDexResponse<Manga[]>> {

@@ -21,7 +21,6 @@ export async function GET(request: Request, { params }: RouteContext) {
     upstream = await fetch(imageUrl, {
       headers: { 'User-Agent': 'MangaRead/1.0' },
       signal: AbortSignal.timeout(15000),
-      next: { revalidate: 86400 },
     })
   } catch {
     return new Response('Chapter page unavailable', { status: 502 })
@@ -34,7 +33,7 @@ export async function GET(request: Request, { params }: RouteContext) {
   return new Response(upstream.body, {
     headers: {
       'Content-Type': upstream.headers.get('content-type') || 'image/jpeg',
-      'Cache-Control': 'public, max-age=86400, stale-while-revalidate=604800',
+      'Cache-Control': 'no-store',
       'X-Content-Type-Options': 'nosniff',
     },
   })
